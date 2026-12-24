@@ -1,7 +1,7 @@
 # Miranda QR Guard
 
 **Check a QR code before you open it. Offline, local, no link is ever opened.**
-By **Allan Miranda (Mirandadeveloper)**, Magé, RJ, Brazil. Version **0.2.1**.
+By **Allan Miranda (Mirandadeveloper)**, Magé, RJ, Brazil. Version **0.2.2**.
 
 Paste the text/link read from a QR code and get a risk score (0–100), plain-language
 evidence, decoded parts, what to do next, local history and a risk chart.

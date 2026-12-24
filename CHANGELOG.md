@@ -4,6 +4,15 @@ All notable changes to Miranda QR Guard, by Allan Miranda (Mirandadeveloper).
 Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ## [Unreleased]
+
+## [0.2.2] - 2026-12-24
+### Security
+- Local server now validates the Host header on every route (anti DNS
+  rebinding), validates Origin and Sec-Fetch-Site on POST/DELETE (anti
+  CSRF from other sites open in the browser), requires
+  `Content-Type: application/json`, caps request bodies at 64 KiB and
+  sends CSP, nosniff, frame-deny, no-referrer and no-store headers.
+  Fixes `__version__` lagging behind the 0.2.1 tutorial release.
 - Camera QR decoding inside the app, with the same never-open rule.
 
 ## [0.2.1] - 2026-12-24
