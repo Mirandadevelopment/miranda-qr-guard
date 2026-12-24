@@ -1,0 +1,5 @@
+.miranda-qr-guard/
+iniciar-log.txt
+__pycache__/
+*.pyc
+.env

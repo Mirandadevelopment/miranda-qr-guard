@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "miranda-qr-guard"
+dynamic = ["version"]
+description = "Offline QR/link risk checker that never opens the analyzed link, by Mirandadeveloper"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Allan Miranda (Mirandadeveloper)" }]
+dependencies = []
+
+[tool.setuptools.dynamic]
+version = { attr = "miranda_qr_guard.__version__" }
+
+[tool.setuptools]
+packages = ["miranda_qr_guard"]
