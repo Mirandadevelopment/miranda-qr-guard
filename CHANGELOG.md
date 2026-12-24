@@ -6,6 +6,14 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 ## [Unreleased]
 - Camera QR decoding inside the app, with the same never-open rule.
 
+## [0.2.1] - 2026-12-24
+### Added
+- Full step-by-step tutorial in Portuguese at `docs/tutorial.md`: Windows
+  installation, Smart App Control unblock steps, daily use, safe fictional
+  examples, footprint audit, history/privacy, honest limits and FAQ.
+- README expanded with who it is for, how it works, examples and FAQ,
+  linking to the tutorial.
+
 ## [0.2.0] - 2026-12-24
 ### Added
 - Own digital footprint audit, inspired by the public username-OSINT concept
