@@ -4,6 +4,7 @@ import json, os, threading, webbrowser
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlparse
 from . import __version__
 from .analyzer import analyze
 from .footprint import audit_footprint
@@ -109,23 +110,48 @@ $('#foot').onclick=async()=>{const username=$('#user').value.trim(),consent=$('#
 refresh();
 </script></body></html>""".replace("__VERSION__",__version__)
 
+MAX_BODY=65536
 class H(BaseHTTPRequestHandler):
     def log_message(self,*a): pass
+    def _host_ok(self):
+        # Anti DNS-rebinding: a rebound page arrives with the attacker Host.
+        return (self.headers.get("Host") or "").split(":")[0].strip().lower() in {"127.0.0.1","localhost"}
+    def _mutation_ok(self):
+        # Anti CSRF: browser POST/DELETE always sends Origin; form posts are
+        # cross-site. Local tools without Origin (curl) stay allowed.
+        if not self._host_ok(): return False
+        if self.headers.get("Sec-Fetch-Site") not in (None,"same-origin","none"): return False
+        origin=self.headers.get("Origin")
+        if not origin: return True
+        u=urlparse(origin)
+        return u.scheme=="http" and u.hostname in {"127.0.0.1","localhost"}
+    def _security_headers(self):
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("X-Frame-Options","DENY")
+        self.send_header("Referrer-Policy","no-referrer")
+        self.send_header("Cache-Control","no-store")
+        self.send_header("Content-Security-Policy","default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
     def send_json(self,obj,code=200):
         b=json.dumps(obj,ensure_ascii=False).encode();self.send_response(code)
-        self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Content-Length",str(len(b)));self.end_headers();self.wfile.write(b)
+        self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Content-Length",str(len(b)));self._security_headers();self.end_headers();self.wfile.write(b)
     def do_GET(self):
+        if not self._host_ok(): return self.send_json({"error":"somente acesso local"},403)
         if self.path=="/":
             b=HTML.encode();self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8")
-            self.send_header("Content-Length",str(len(b)));self.end_headers();self.wfile.write(b)
+            self.send_header("Content-Length",str(len(b)));self._security_headers();self.end_headers();self.wfile.write(b)
         elif self.path=="/api/history":
             items=load();self.send_json({"items":items,"stats":stats(items),"version":__version__})
         elif self.path=="/api/status": self.send_json({"ok":True,"version":__version__,"opens_links":False,"footprint_mode":"links_only_manual_review","scraping":False})
         else: self.send_json({"error":"not found"},404)
     def do_POST(self):
+        if not self._mutation_ok(): return self.send_json({"error":"somente acesso local"},403)
         if self.path not in ("/api/analyze","/api/footprint"): return self.send_json({"error":"not found"},404)
+        if not (self.headers.get("Content-Type") or "").startswith("application/json"):
+            return self.send_json({"error":"content-type deve ser application/json"},415)
         try:
-            n=int(self.headers.get("Content-Length","0")); data=json.loads(self.rfile.read(n) or b"{}")
+            n=int(self.headers.get("Content-Length","0"))
+            if n<0 or n>MAX_BODY: return self.send_json({"error":"corpo grande demais"},413)
+            data=json.loads(self.rfile.read(n) or b"{}")
         except Exception: return self.send_json({"error":"json invalido"},400)
         if self.path=="/api/footprint":
             try: return self.send_json(audit_footprint(str(data.get("username","")),consent=data.get("consent") is True,answers=data.get("answers") if isinstance(data.get("answers"),dict) else None))
@@ -133,6 +159,7 @@ class H(BaseHTTPRequestHandler):
             except ValueError as e: return self.send_json({"error":str(e)},400)
         result=analyze(str(data.get("text",""))); record(result); self.send_json(result)
     def do_DELETE(self):
+        if not self._mutation_ok(): return self.send_json({"error":"somente acesso local"},403)
         if self.path=="/api/history":
             with LOCK: save([])
             return self.send_json({"ok":True})
