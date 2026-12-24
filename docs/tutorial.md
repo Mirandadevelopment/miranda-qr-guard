@@ -1,6 +1,6 @@
 # Tutorial completo — Miranda QR Guard
 
-Por **Allan Miranda (Mirandadeveloper)**, Magé, RJ, Brasil. Versão **0.2.1**.
+Por **Allan Miranda (Mirandadeveloper)**, Magé, RJ, Brasil. Versão **0.2.2**.
 
 ## O que é
 
