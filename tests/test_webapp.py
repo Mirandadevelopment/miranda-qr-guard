@@ -12,7 +12,7 @@ class T(unittest.TestCase):
     def get(self,p):
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}{p}") as r: return r.status,r.read().decode()
     def test_home(self):
-        s,b=self.get("/"); self.assertEqual(s,200); self.assertIn("QR Guard",b); self.assertIn("0.2.0",b); self.assertIn("pegada digital",b)
+        s,b=self.get("/"); self.assertEqual(s,200); self.assertIn("QR Guard",b); self.assertIn("0.2.2",b); self.assertIn("pegada digital",b)
     def test_analyze_and_history(self):
         req=urllib.request.Request(f"http://127.0.0.1:{self.port}/api/analyze",data=json.dumps({"text":"https://bit.ly/x"}).encode(),headers={"Content-Type":"application/json"})
         with urllib.request.urlopen(req) as r: d=json.loads(r.read())
